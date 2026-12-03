@@ -33,7 +33,7 @@ test("El IDS conserva claves y precisión y oculta todos los indicadores sin ver
 test("Los delitos conservan periodos, fechas distintas y un identificador con etiqueta clara", () => {
     assert.equal(getCrimePeriod("robo_transportista"), "May–sep y nov–dic 2025*");
     assert.equal(getCrimePeriod("robo_vehiculo_publico_sin_violencia"), "Ene–nov 2025*");
-    assert.equal(getCrimePeriod("homicidios"), "2025");
+    assert.equal(getCrimePeriod("homicidios"), "Ene–dic 2025");
     assert.equal(getCrimePeriod("pilares"), undefined);
     assert.equal(getCrimePeriod("homicidios_2026"), "Ene–oct 2026");
     assert.equal(getCrimePeriod("robo_transportista_2026"), "Ene, mar, jun, jul, sep y oct 2026*");
