@@ -10,10 +10,10 @@ type YearPeriods = { label: string; coverage: string; periods: Record<string, st
 // Para actualizar un año (por ejemplo, con la carpeta completa de 2025), basta con editar su entrada.
 export const CRIME_YEARS: Record<CrimeYear, YearPeriods> = {
     "2025": {
-        label: "2025",
-        coverage: "2025",
+        label: "2025 (ene–dic)",
+        coverage: "enero a diciembre de 2025",
         periods: {
-            default: "2025",
+            default: "Ene–dic 2025",
             robo_transportista: "May–sep y nov–dic 2025*",
             robo_vehiculo_publico_sin_violencia: "Ene–nov 2025*"
         },
