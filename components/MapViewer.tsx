@@ -109,7 +109,7 @@ const LAYER_CATEGORIES: CategoryDef[] = [
         id: "sociales",
         name: "Servicios e infraestructura social",
         layers: [
-            { id: "biciestacionamientos", name: "Biciestacionamientos", path: "/shapefiles/Social/Biciestacionamientos_Final" },
+            { id: "biciestacionamientos", name: "estaciones de ecobici", path: "/shapefiles/Social/Biciestacionamientos_Final" },
             { id: "centros_justicia", name: "Centros de Justicia para las Mujeres", path: "/shapefiles/Social/Centros_de_justicia" },
             { id: "motos", name: "Estacionamientos para motocicletas", path: "/shapefiles/Social/Estacionamientos_Moto" },
             { id: "pilares", name: "PILARES", path: "/shapefiles/Social/Pilares" },
