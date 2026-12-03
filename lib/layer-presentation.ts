@@ -1,19 +1,55 @@
 import { CDMX_ALCALDIAS } from "./cdmx-alcaldias";
 
 type Properties = Record<string, unknown>;
-export const TEMPORAL_EXPLANATION = "Las etiquetas indican los meses con registros según la fecha de inicio de la carpeta. La fuente consultada corresponde al año 2025.";
+export type CrimeYear = "2025" | "2026";
 const CRIME_IDS = new Set(["homicidios", "robo_casa", "robo_cuenta", "robo_negocio", "violaciones", "robo_pasajero_microbus", "robo_pasajero_taxi", "robo_pasajero_metro", "robo_repartidor", "robo_transportista", "robo_moto_violencia", "robo_moto_sin_violencia", "robo_vehiculo_particular_violencia", "robo_vehiculo_publico_sin_violencia", "robo_vehiculo"]);
 const SOCIAL_IDS = new Set(["biciestacionamientos", "centros_justicia", "motos", "pilares", "ut", "utopias"]);
 const COMMUNITY_IDS = new Set(["acoso", "asaltos", "fraudes", "intento_asalto"]);
-const PERIOD_NOTES: Record<string, string> = {
-    robo_transportista: "* La base original contiene registros iniciados en mayo, junio, julio, agosto, septiembre, noviembre y diciembre de 2025. No contiene registros de esta categoría en enero–abril ni en octubre.",
-    robo_vehiculo_publico_sin_violencia: "* La base original contiene registros iniciados de enero a noviembre de 2025. No contiene registros de esta categoría en diciembre."
+
+type YearPeriods = { label: string; coverage: string; periods: Record<string, string>; notes: Record<string, string> };
+// Para actualizar un año (por ejemplo, con la carpeta completa de 2025), basta con editar su entrada.
+export const CRIME_YEARS: Record<CrimeYear, YearPeriods> = {
+    "2025": {
+        label: "2025",
+        coverage: "2025",
+        periods: {
+            default: "2025",
+            robo_transportista: "May–sep y nov–dic 2025*",
+            robo_vehiculo_publico_sin_violencia: "Ene–nov 2025*"
+        },
+        notes: {
+            robo_transportista: "* La base original contiene registros iniciados en mayo, junio, julio, agosto, septiembre, noviembre y diciembre de 2025. No contiene registros de esta categoría en enero–abril ni en octubre.",
+            robo_vehiculo_publico_sin_violencia: "* La base original contiene registros iniciados de enero a noviembre de 2025. No contiene registros de esta categoría en diciembre."
+        }
+    },
+    "2026": {
+        label: "2026 (ene–oct)",
+        coverage: "enero a octubre de 2026",
+        periods: {
+            default: "Ene–oct 2026",
+            robo_transportista: "Ene, mar, jun, jul, sep y oct 2026*"
+        },
+        notes: {
+            robo_transportista: "* La base original contiene registros iniciados en enero, marzo, junio, julio, septiembre y octubre de 2026. No contiene registros de esta categoría en febrero, abril, mayo ni agosto."
+        }
+    }
 };
+export const CRIME_YEAR_LIST = Object.keys(CRIME_YEARS) as CrimeYear[];
+
+export function crimeYear(id: string): CrimeYear {
+    return id.endsWith("_2026") ? "2026" : "2025";
+}
+export function baseLayerId(id: string): string {
+    return id.replace(/_2026$/, "");
+}
+export function getTemporalExplanation(year: CrimeYear): string {
+    return `Las etiquetas indican los meses con registros según la fecha de inicio de la carpeta. La fuente consultada corresponde a ${CRIME_YEARS[year].coverage}.`;
+}
 export function getCrimePeriod(id: string): string | undefined {
-    if (!CRIME_IDS.has(id)) return undefined;
-    if (id === "robo_transportista") return "May–sep y nov–dic 2025*";
-    if (id === "robo_vehiculo_publico_sin_violencia") return "Ene–nov 2025*";
-    return "2025";
+    const base = baseLayerId(id);
+    if (!CRIME_IDS.has(base)) return undefined;
+    const { periods } = CRIME_YEARS[crimeYear(id)];
+    return periods[base] ?? periods.default;
 }
 
 export function isMissing(value: unknown): boolean {
@@ -151,18 +187,20 @@ export function buildFeaturePopup(id: string, name: string, props: Properties): 
         return formatter(props[key]);
     };
 
-    if (CRIME_IDS.has(id)) {
-        main += pick(["DELITO"], "Delito", id === "robo_cuenta" ? value => isMissing(value) ? "Sin información" : "Robo a cuentahabiente al salir del cajero con violencia" : undefined, true);
+    const crimeId = baseLayerId(id);
+    const year = crimeYear(id);
+    if (CRIME_IDS.has(crimeId)) {
+        main += pick(["DELITO"], "Delito", crimeId === "robo_cuenta" ? value => isMissing(value) ? "Sin información" : "Robo a cuentahabiente al salir del cajero con violencia" : undefined, true);
         main += pick(["MODALIDAD"], "Modalidad");
         main += pick(["FECHA_INI", "FECHA DE INICIO"], "Fecha de inicio de la carpeta", formatDate);
         main += pick(["FECHA_HEC", "FECHA DE LOS HECHOS"], "Fecha de los hechos", formatDate);
         main += pick(["COLONIA"], "Colonia");
         main += pick(["ALCALDIA"], "Alcaldía");
         main += row("Periodo de la capa", getCrimePeriod(id)!);
-        notes += paragraph("Categorías seleccionadas de carpetas de investigación iniciadas en 2025. Ubicaciones aproximadas según la base original.");
-        if (id === "robo_vehiculo") notes += paragraph("Esta capa incluye las subcategorías de robo de vehículos. Sus registros pueden coincidir con los de las capas específicas.");
-        if (PERIOD_NOTES[id]) notes += paragraph(PERIOD_NOTES[id]);
-        notes += paragraph(TEMPORAL_EXPLANATION);
+        notes += paragraph(`Categorías seleccionadas de carpetas de investigación iniciadas en ${year}. Ubicaciones aproximadas según la base original.`);
+        if (crimeId === "robo_vehiculo") notes += paragraph("Esta capa incluye las subcategorías de robo de vehículos. Sus registros pueden coincidir con los de las capas específicas.");
+        if (CRIME_YEARS[year].notes[crimeId]) notes += paragraph(CRIME_YEARS[year].notes[crimeId]);
+        notes += paragraph(getTemporalExplanation(year));
         notes += paragraph("Fuente: Fiscalía General de Justicia de la Ciudad de México. Los puntos representan registros, no una probabilidad calculada de sufrir un delito.");
     } else if (SOCIAL_IDS.has(id)) {
         main += pick(["NOMBRE", "NOMBRE_PIL", "ESTACIONAM", "PLAZA_COME", "IZTAPALAPA"], "Nombre del lugar", undefined, true);

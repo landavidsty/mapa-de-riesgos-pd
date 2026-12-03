@@ -127,13 +127,19 @@ path.leaflet-interactive:focus {
 .layer-row-text { min-width: 0; font-size: 14px; line-height: 1.45; }
 .layer-period { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #64748b; }
 .layer-subgroup { margin-top: 4px; }
+.layer-year { margin: 2px 8px 8px; }
+.layer-year label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: #64748b; }
+.layer-year select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: white; color: #9d2148; font-size: 14px; font-weight: 500; }
+.layer-year select:focus-visible { outline: 2px solid #9d2148; outline-offset: 1px; }
+.layer-year-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #64748b; }
+.layer-year-title { margin: 8px 8px 0; font-size: 13px; font-weight: 600; }
 .layer-subgroup-button { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 6px 7px; color: #64748b; font-size: 12px; font-weight: 500; line-height: 1.5; text-align: left; }
 .layer-period-note { margin: 2px 8px 6px; font-size: 12px; line-height: 1.5; color: #64748b; }
 .layer-period-note summary, .layer-sources summary { cursor: pointer; }
 .layer-period-note p { margin-top: 6px; }
 .layer-empty { padding: 16px 8px; color: #64748b; font-size: 13px; }
 .layer-panel-footer { padding: 12px 18px; border-top: 1px solid #e2e8f0; flex-shrink: 0; font-size: 12px; }
-.layer-symbol-key { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: #9d2148; }
+.layer-symbol-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: #9d2148; }
 .layer-symbol-key span { display: inline-flex; align-items: center; gap: 5px; }
 .layer-sources { color: #64748b; line-height: 1.5; }
 .layer-sources p { margin-top: 8px; }
