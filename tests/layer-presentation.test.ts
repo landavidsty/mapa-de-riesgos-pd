@@ -35,6 +35,12 @@ test("Los delitos conservan periodos, fechas distintas y un identificador con et
     assert.equal(getCrimePeriod("robo_vehiculo_publico_sin_violencia"), "Ene–nov 2025*");
     assert.equal(getCrimePeriod("homicidios"), "2025");
     assert.equal(getCrimePeriod("pilares"), undefined);
+    assert.equal(getCrimePeriod("homicidios_2026"), "Ene–oct 2026");
+    assert.equal(getCrimePeriod("robo_transportista_2026"), "Ene, mar, jun, jul, sep y oct 2026*");
+    assert.equal(getCrimePeriod("pilares_2026"), undefined);
+    const popup2026 = buildFeaturePopup("robo_cuenta_2026", "Robo a cuentahabiente (2026)", { DELITO: "ROBO", FECHA_INI: "2026-01-03" });
+    for (const text of ["iniciadas en 2026", "Ene–oct 2026", "enero a octubre de 2026", "al salir del cajero con violencia"]) assert.ok(popup2026.includes(text));
+    assert.doesNotMatch(popup2026, /iniciadas en 2025/);
     const html = buildFeaturePopup("robo_cuenta", "Robo a cuentahabiente", { DELITO: "ROBO", FECHA_INI: "2025-01-03", FECHA_HEC: "2024-12-30", MODALIDAD: null, ID_CI: 123 });
     for (const text of ["al salir del cajero con violencia", "Fecha de inicio de la carpeta", "Fecha de los hechos", "Sin información", "Identificador de la carpeta", "123"]) assert.ok(html.includes(text));
     assert.equal(formatDate("2025-02-31"), "2025-02-31");
