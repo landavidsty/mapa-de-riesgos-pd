@@ -9,7 +9,7 @@ import {
     PanelLeftOpen
 } from "lucide-react";
 import L from "leaflet";
-import { baseLayerId, buildFeaturePopup, CRIME_YEAR_LIST, CRIME_YEARS, crimeYear, getChoroplethLabel, type CrimeYear } from "@/lib/layer-presentation";
+import { buildFeaturePopup, getChoroplethLabel } from "@/lib/layer-presentation";
 import LayerPanel from "@/components/LayerPanel";
 import PointLayer, { MapResizeObserver } from "@/components/PointLayer";
 import MapNavigation from "@/components/MapNavigation";
@@ -53,56 +53,8 @@ const CHOROPLETH_CONFIG: Record<string, any> = {
     }
 };
 
-type LayerDef = { id: string; name: string; path: string; color?: string; year?: CrimeYear };
-type SubcategoryDef = { id: string; name: string; layers: LayerDef[] };
-type CategoryDef = {
-    id: string;
-    name: string;
-    layers?: LayerDef[];
-    subcategories?: SubcategoryDef[];
-    years?: { year: CrimeYear; label: string; subcategories: SubcategoryDef[] }[];
-};
-
-const CRIME_SUBCATEGORIES: SubcategoryDef[] = [
-        {
-            id: "delitos_personas",
-            name: "Delitos contra personas, viviendas y negocios",
-            layers: [
-                { id: "homicidios", name: "Homicidios dolosos", path: "/shapefiles/Delitos/Delitos a personas/Homicidios" },
-                { id: "robo_casa", name: "Robo a casa habitación con violencia", path: "/shapefiles/Delitos/Delitos a personas/ROBO A CASA HABITACIÓN", color: "#1e40af" },
-                { id: "robo_cuenta", name: "Robo a cuentahabiente", path: "/shapefiles/Delitos/Delitos a personas/ROBO A CUENTAHABIENTE" },
-                { id: "robo_negocio", name: "Robo a negocio con violencia", path: "/shapefiles/Delitos/Delitos a personas/ROBO A NEGOCIO CON VIOLENCIA" },
-                { id: "violaciones", name: "Violaciones", path: "/shapefiles/Delitos/Delitos a personas/VIOLACIONES" }
-            ]
-        },
-        {
-            id: "delitos_vehiculos",
-            name: "Robos en transporte y de vehículos",
-            layers: [
-                { id: "robo_pasajero_microbus", name: "Robo a pasajero en microbús", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO A PASAJERO A BORDO DE MICROBUS" },
-                { id: "robo_pasajero_taxi", name: "Robo a pasajero en taxi", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO A PASAJERO A BORDO DE TAXI" },
-                { id: "robo_pasajero_metro", name: "Robo a pasajero en metro", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO A PASAJERO A BORDO DEL METRO" },
-                { id: "robo_repartidor", name: "Robo a repartidor", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO A REPARTIDOR" },
-                { id: "robo_transportista", name: "Robo a transportista", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO A TRASPORTISTA" },
-                { id: "robo_moto_violencia", name: "Robo de motocicleta con violencia", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO DE MOTOCICLETA CON VIOLENCIA" },
-                { id: "robo_moto_sin_violencia", name: "Robo de motocicleta sin violencia", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO DE MOTOCICLETA SIN VIOLENCIA" },
-                { id: "robo_vehiculo_particular_violencia", name: "Robo de vehículo particular con violencia", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO DE VEHICULO DE SERVICIO PARTICULAR CON VIOLENCIA" },
-                { id: "robo_vehiculo_publico_sin_violencia", name: "Robo de vehículo público sin violencia", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO DE VEHICULO DE SERVICIO PÚBLICO SIN VIOLENCIA" },
-                { id: "robo_vehiculo", name: "Robo de vehículo — total", path: "/shapefiles/Delitos/Delitos con vehiculos implicados/ROBO DE VEHICULO" }
-            ]
-        }
-    ];
-
-const crimeYearSubcategories = (year: CrimeYear) => CRIME_SUBCATEGORIES.map(sub => ({
-    ...sub,
-    id: year === "2025" ? sub.id : `${sub.id}_${year}`,
-    layers: sub.layers.map(layer => year === "2025" ? { ...layer, year } : {
-        ...layer,
-        year,
-        id: `${layer.id}_${year}`,
-        path: layer.path.replace("/shapefiles/Delitos/", `/shapefiles/Delitos ${year}/`)
-    })
-}));
+type LayerDef = { id: string; name: string; path: string; color?: string };
+type CategoryDef = { id: string; name: string; layers: LayerDef[] };
 
 const LAYER_CATEGORIES: CategoryDef[] = [
     {
@@ -115,21 +67,6 @@ const LAYER_CATEGORIES: CategoryDef[] = [
             { id: "pilares", name: "PILARES", path: "/shapefiles/Social/Pilares" },
             { id: "ut", name: "Unidades Territoriales Siempre Vivas", path: "/shapefiles/Social/UT" },
             { id: "utopias", name: "Utopías", path: "/shapefiles/Social/utopias" }
-        ]
-    },
-    {
-        id: "delitos",
-        name: "Delitos registrados (Fiscalía)",
-        years: CRIME_YEAR_LIST.map(year => ({ year, label: CRIME_YEARS[year].label, subcategories: crimeYearSubcategories(year) }))
-    },
-    {
-        id: "ni_una_menos",
-        name: "Incidentes (Ni Una Repartidora Menos)",
-        layers: [
-            { id: "acoso", name: "Acoso y agresión", path: "/shapefiles/Ni una menos/Acoso y agresióin" },
-            { id: "asaltos", name: "Asaltos", path: "/shapefiles/Ni una menos/Asaltos" },
-            { id: "fraudes", name: "Fraudes", path: "/shapefiles/Ni una menos/Fraudes" },
-            { id: "intento_asalto", name: "Intento de asalto", path: "/shapefiles/Ni una menos/Intento de asalto" }
         ]
     },
     {
@@ -157,17 +94,14 @@ export default function MapViewer() {
     const [searchQuery, setSearchQuery] = useState("");
     const colorIndex = useRef(0);
 
-    const [crimeYearSelected, setCrimeYearSelected] = useState<CrimeYear>("2026");
     const [activePredefined, setActivePredefined] = useState<Record<string, boolean>>({});
     const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
         sociales: true,
-        delitos: false,
-        ni_una_menos: false,
         socio_demograficas: false
     });
 
     const toggleCategory = (id: string) => {
-        setOpenCategories(prev => ({ ...prev, [id]: !(prev[id] ?? id.startsWith("delitos_")) }));
+        setOpenCategories(prev => ({ ...prev, [id]: !prev[id] }));
     };
 
     const closePanel = () => {
@@ -228,36 +162,10 @@ export default function MapViewer() {
 
     const normalizeSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const query = normalizeSearch(searchQuery.trim());
-    const filteredCategories = LAYER_CATEGORIES.map(category => {
-        const filteredLayers = category.layers?.filter(l =>
-            normalizeSearch(l.name).includes(query)
-        );
-
-        const filteredYears = category.years?.map(group => ({
-            ...group,
-            subcategories: group.subcategories.map(sub => ({
-                ...sub,
-                layers: sub.layers.filter(l => normalizeSearch(l.name).includes(query))
-            })).filter(sub => sub.layers.length > 0)
-        })).filter(group => group.subcategories.length > 0);
-
-        const filteredSubcategories = category.subcategories?.map(sub => ({
-            ...sub,
-            layers: sub.layers.filter(l =>
-                normalizeSearch(l.name).includes(query)
-            )
-        })).filter(sub => sub.layers.length > 0);
-
-        if ((filteredLayers && filteredLayers.length > 0) || (filteredSubcategories && filteredSubcategories.length > 0) || (filteredYears && filteredYears.length > 0)) {
-            return {
-                ...category,
-                layers: filteredLayers,
-                subcategories: filteredSubcategories,
-                years: filteredYears
-            };
-        }
-        return null;
-    }).filter((category): category is NonNullable<typeof category> => category !== null);
+    const filteredCategories = LAYER_CATEGORIES.map(category => ({
+        ...category,
+        layers: category.layers.filter(layer => normalizeSearch(layer.name).includes(query))
+    })).filter(category => category.layers.length > 0);
 
     const togglePredefinedLayer = async (layerConfig: any) => {
         if (pendingIds.current.has(layerConfig.id)) return;
@@ -276,11 +184,10 @@ export default function MapViewer() {
                 const baseUrl = window.location.origin;
                 const fullPath = baseUrl + encodeURI(layerConfig.path);
                 const geojson = await shp(fullPath);
-                const sibling = layers.find(l => baseLayerId(l.id) === baseLayerId(layerConfig.id));
-                const defaultColor = sibling?.color ?? getNextColor();
+                const defaultColor = getNextColor();
                 const loadedLayer = {
                     id: layerConfig.id,
-                    name: layerConfig.year ? `${layerConfig.name} (${layerConfig.year})` : layerConfig.name,
+                    name: layerConfig.name,
                     data: geojson,
                     color: layerConfig.color || defaultColor,
                     active: true,
@@ -325,7 +232,7 @@ export default function MapViewer() {
             <div className="map-workspace flex flex-1 min-h-0 overflow-hidden">
                 {!panelOpen && <button ref={panelButton} type="button" className="layer-reopen-tab" aria-label="Abrir panel de capas" aria-controls="layer-panel" aria-expanded={false} onClick={openPanel}><PanelLeftOpen size={18} aria-hidden="true" /><span>Capas</span></button>}
                 {mobilePanelOpen && <button type="button" className="layer-panel-backdrop" aria-label="Cerrar panel de capas" tabIndex={-1} onClick={closePanel} />}
-                <LayerPanel categories={filteredCategories} query={searchQuery} onQuery={setSearchQuery} active={activePredefined} colors={Object.fromEntries(layers.map(layer => [layer.id, layer.color]))} pending={pending} open={openCategories} onToggleGroup={toggleCategory} year={crimeYearSelected} onYear={setCrimeYearSelected} onToggleLayer={togglePredefinedLayer} desktopOpen={desktopPanelOpen} mobileOpen={mobilePanelOpen} onClose={closePanel} />
+                <LayerPanel categories={filteredCategories} query={searchQuery} onQuery={setSearchQuery} active={activePredefined} colors={Object.fromEntries(layers.map(layer => [layer.id, layer.color]))} pending={pending} open={openCategories} onToggleGroup={toggleCategory} onToggleLayer={togglePredefinedLayer} desktopOpen={desktopPanelOpen} mobileOpen={mobilePanelOpen} onClose={closePanel} />
 
                 <main className="flex-1 min-w-0 relative bg-slate-100 overflow-hidden">
                     {loading && (

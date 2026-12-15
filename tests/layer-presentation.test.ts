@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { buildFeaturePopup, getChoroplethLabel, getCrimePeriod, isMissing, normalizeLevel, alcaldia, formatDate } from "../lib/layer-presentation";
+import { buildFeaturePopup, getChoroplethLabel, isMissing, normalizeLevel, alcaldia, formatDate } from "../lib/layer-presentation";
 
 test("Los ausentes no incluyen ceros ni falso", () => {
     for (const value of [null, undefined, "", "  ", NaN]) assert.equal(isMissing(value), true);
@@ -15,7 +15,7 @@ test("El IDS nulo no se clasifica como Muy bajo; cero sigue siendo válido", () 
     assert.doesNotMatch(html, /Muy bajo|0\.000/);
 });
 test("Las fichas escapan nombres y valores HTML y no exponen campos desconocidos", () => {
-    const html = buildFeaturePopup("acoso", "<img src=x onerror=alert(1)>", { Incidencia: "<script>alert(1)</script>", Calle: "a&b", "<iframe>": "texto no documentado" });
+    const html = buildFeaturePopup("pilares", "<img src=x onerror=alert(1)>", { NOMBRE_PIL: "<script>alert(1)</script>", DIRECCION: "a&b", "<iframe>": "texto no documentado" });
     assert.doesNotMatch(html, /<script|<img|<iframe|texto no documentado/);
     assert.match(html, /&lt;script&gt;/);
     assert.match(html, /a&amp;b/);
@@ -30,20 +30,8 @@ test("El IDS conserva claves y precisión y oculta todos los indicadores sin ver
     assert.doesNotMatch(html, /Ver componentes|no han podido|pobreza multidimensional/);
     assert.equal(alcaldia("09002"), "Azcapotzalco");
 });
-test("Los delitos conservan periodos, fechas distintas y un identificador con etiqueta clara", () => {
-    assert.equal(getCrimePeriod("robo_transportista"), "May–sep y nov–dic 2025*");
-    assert.equal(getCrimePeriod("robo_vehiculo_publico_sin_violencia"), "Ene–nov 2025*");
-    assert.equal(getCrimePeriod("homicidios"), "Ene–dic 2025");
-    assert.equal(getCrimePeriod("pilares"), undefined);
-    assert.equal(getCrimePeriod("homicidios_2026"), "Ene–oct 2026");
-    assert.equal(getCrimePeriod("robo_transportista_2026"), "Ene, mar, jun, jul, sep y oct 2026*");
-    assert.equal(getCrimePeriod("pilares_2026"), undefined);
-    const popup2026 = buildFeaturePopup("robo_cuenta_2026", "Robo a cuentahabiente (2026)", { DELITO: "ROBO", FECHA_INI: "2026-01-03" });
-    for (const text of ["iniciadas en 2026", "Ene–oct 2026", "enero a octubre de 2026", "al salir del cajero con violencia"]) assert.ok(popup2026.includes(text));
-    assert.doesNotMatch(popup2026, /iniciadas en 2025/);
-    const html = buildFeaturePopup("robo_cuenta", "Robo a cuentahabiente", { DELITO: "ROBO", FECHA_INI: "2025-01-03", FECHA_HEC: "2024-12-30", MODALIDAD: null, ID_CI: 123 });
-    for (const text of ["al salir del cajero con violencia", "Fecha de inicio de la carpeta", "Fecha de los hechos", "Sin información", "Identificador de la carpeta", "123"]) assert.ok(html.includes(text));
-    assert.equal(formatDate("2025-02-31"), "2025-02-31");
+test("Las fechas inválidas conservan el dato de origen", () => {
+    assert.equal(formatDate("2020-02-31"), "2020-02-31");
 });
 test("Marginación muestra sólo indicadores documentados, sin redondear valores pequeños a cero", () => {
     const props = { COLONIA: "Aguilera", NOM_MUN: "Azcapotzalco", GM_2020: "Bajo", CVE_COL: "09002_0001", OVSEE: 0, OVSDE: 0.00126, SBASC: 16.378424, IM_2020: 151, IMN_2020: 0.966, POBTOT: 2180, P6A14NAE: 2.93, PSDSS: 24, OVHAC: 25, OVSREF: 3, OVSINT: 20, OVSCEL: 6, Shape_Area: 1, OBJECTID: 16974 };
@@ -70,7 +58,7 @@ test("Utopías no muestra coordenadas ni metadatos retirados, sin modificar sus 
     assert.doesNotMatch(html, /Latitude|Longitude|Latitud|Longitud|LATITUD|LONGITUD|COORD_|19\.358|99\.090|dato retirado D/);
 });
 test("Los metadatos no documentados no aparecen en ninguna capa", () => {
-    for (const id of ["utopias", "pilares", "motos", "centros_justicia", "ut", "biciestacionamientos", "acoso", "ageb", "marginacion", "homicidios"]) {
+    for (const id of ["utopias", "pilares", "motos", "centros_justicia", "ut", "biciestacionamientos", "ageb", "marginacion"]) {
         const html = buildFeaturePopup(id, "Prueba", { ESTADO: "dato retirado E", campo_desconocido: "dato retirado F" });
         assert.doesNotMatch(html, /dato retirado E|dato retirado F|campo_desconocido|ESTADO/);
     }

@@ -1,14 +1,8 @@
 export type SymbolKind = "circle" | "triangle" | "diamond" | "square" | "star" | "area";
 
-const SOCIAL_IDS = new Set(["biciestacionamientos", "centros_justicia", "motos", "pilares", "ut", "utopias"]);
-const COMMUNITY_IDS = new Set(["acoso", "asaltos", "fraudes", "intento_asalto"]);
-
 export function getSymbolKind(id: string): SymbolKind {
-    if (id.endsWith("_2026")) return "diamond";
     if (id === "ageb" || id === "marginacion") return "area";
-    if (SOCIAL_IDS.has(id)) return "circle";
-    if (COMMUNITY_IDS.has(id)) return "star";
-    return "triangle";
+    return "circle";
 }
 
 // Vértices (sobre una rejilla de 16 × 16 centrada en el origen) de los símbolos dibujados como polígonos.
